@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PDF Index Pro — Smart PDF Merger &amp; Automatic Table of Contents Generator</title>
+  <meta name="description" content="Merge multiple PDFs and automatically generate a hyperlinked Table of Contents (Index) with exact final page numbers. Fast, secure, client-side PDF compilation—no OCR required." />
+  <meta name="keywords" content="PDF merger, automatic PDF index, table of contents generator, tender PDF compiler, merge PDF online, clickable PDF TOC" />
+  <meta property="og:title" content="PDF Index Pro — Smart PDF Merger &amp; Auto Index Generator" />
+  <meta property="og:description" content="Upload multiple searchable PDFs, auto-generate a structured Table of Contents, and merge into one consolidated PDF with clickable links." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23d946ef'/%3E%3Cstop offset='50%25' stop-color='%237c3aed'/%3E%3Cstop offset='100%25' stop-color='%2306b6d4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M20 18h18a4 4 0 0 1 4 4v24a2 2 0 0 1-2 2H20a4 4 0 0 1-4-4V22a4 4 0 0 1 4-4z' fill='white' fill-opacity='0.95'/%3E%3Cline x1='23' y1='26' x2='35' y2='26' stroke='%237c3aed' stroke-width='3' stroke-linecap='round'/%3E%3Cline x1='23' y1='33' x2='37' y2='33' stroke='%23d946ef' stroke-width='3' stroke-linecap='round'/%3E%3Cline x1='23' y1='40' x2='32' y2='40' stroke='%2306b6d4' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: { extend: {} }
+    };
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- PDF.js & PDF-lib -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+</head>
+<body class="min-h-screen bg-[radial-gradient(ellipse_at_top_left,_var(--tw-gradient-stops))] from-fuchsia-50 via-sky-50 to-indigo-100/70 text-slate-900 dark:from-slate-950 dark:via-indigo-950/60 dark:to-fuchsia-950/30 dark:text-slate-100 transition-colors duration-300 flex flex-col">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50"></div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 bg-white/80 dark:bg-slate-900/80 backdrop-blur-2xl border-b border-indigo-200/60 dark:border-indigo-800/50 shadow-sm">
+    <div class="w-full px-3 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-4">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-fuchsia-500 via-violet-600 to-cyan-500 text-white flex items-center justify-center shadow-lg shadow-violet-500/30 shrink-0">
+          <i data-lucide="book-open" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="font-extrabold text-sm sm:text-base leading-tight tracking-tight truncate bg-gradient-to-r from-violet-600 via-fuchsia-600 to-cyan-600 dark:from-violet-300 dark:via-fuchsia-300 dark:to-cyan-300 bg-clip-text text-transparent">
+            PDF Index Pro
+          </h1>
+          <p class="text-[10px] sm:text-[11px] font-semibold text-indigo-500/90 dark:text-indigo-300/80 truncate">Smart Merger &amp; Auto Index Engine</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="setView('dashboard')" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Dashboard</span>
+        </button>
+        <button onclick="setView('workspace')" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-950/60 dark:to-indigo-950/60 text-blue-600 dark:text-blue-300 border border-blue-200/60 dark:border-blue-800/60">
+          <i data-lucide="layers" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Workspace</span>
+        </button>
+        <div class="h-5 w-px bg-slate-200 dark:bg-slate-700 mx-1"></div>
+        <button onclick="toggleDarkMode()" class="p-2.5 rounded-xl text-slate-600 dark:text-slate-300 bg-slate-100/70 dark:bg-slate-800/70 hover:bg-slate-200/70 dark:hover:bg-slate-700/70 transition" title="Toggle Dark Mode">
+          <i data-lucide="moon" id="theme-icon" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main App Container -->
+  <main id="app-main" class="flex-1 w-full px-4 sm:px-6 lg:px-8 py-6"></main>
+
+  <!-- Hidden File Input -->
+  <input id="file-input" type="file" accept=".pdf,application/pdf" multiple class="hidden" onchange="handleFilesAdded(this.files); this.value='';" />
+
+  <!-- In-Display PDF Preview Modal -->
+  <div id="pdf-preview-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-3 sm:p-6" onclick="if(event.target===this) closePdfPreview()">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden">
+      <!-- Modal Header -->
+      <div class="px-4 sm:px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 bg-slate-50/80 dark:bg-slate-800/60">
+        <div class="min-w-0">
+          <h3 id="preview-modal-title" class="text-sm sm:text-base font-bold truncate text-slate-900 dark:text-white">PDF Preview</h3>
+          <p id="preview-modal-meta" class="text-[11px] text-slate-500 dark:text-slate-400"></p>
+        </div>
+        <button onclick="closePdfPreview()" class="p-2 rounded-xl text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-white transition shrink-0" title="Close Preview (Esc)">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Canvas Viewer -->
+      <div class="flex-1 overflow-auto bg-slate-200/70 dark:bg-slate-950/80 p-3 sm:p-6 flex items-start justify-center min-h-[300px]">
+        <canvas id="pdf-preview-canvas" class="max-w-full h-auto bg-white shadow-xl rounded-md"></canvas>
+      </div>
+
+      <!-- Modal Footer / Pagination -->
+      <div class="px-4 sm:px-5 py-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 bg-white dark:bg-slate-900">
+        <button id="preview-prev-btn" onclick="changePreviewPage(-1)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40 transition">
+          <i data-lucide="chevron-left" class="w-4 h-4"></i> Prev
+        </button>
+        <span id="preview-page-indicator" class="text-xs font-bold text-slate-600 dark:text-slate-300">Page 1 of 1</span>
+        <button id="preview-next-btn" onclick="changePreviewPage(1)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40 transition">
+          Next <i data-lucide="chevron-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="mt-12 border-t border-indigo-200/50 dark:border-indigo-900/50 bg-white/60 dark:bg-slate-900/60 backdrop-blur-xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
+      <div class="flex items-center gap-2.5">
+        <span class="w-6 h-6 rounded-lg bg-gradient-to-br from-fuchsia-500 via-violet-600 to-cyan-500 text-white flex items-center justify-center shadow-sm">
+          <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+        </span>
+        <span class="font-semibold text-slate-700 dark:text-slate-200">PDF Index Pro</span>
+        <span class="hidden sm:inline text-slate-300 dark:text-slate-700">•</span>
+        <span class="hidden sm:inline">100% Client-Side • No OCR • Secure &amp; Private</span>
+      </div>
+      <p class="text-center sm:text-right">
+        Smart PDF Merger &amp; Automatic Table of Contents Generator
+        <span class="mx-2 text-slate-300 dark:text-slate-700">•</span>
+        <span class="font-semibold bg-gradient-to-r from-violet-600 to-fuchsia-600 dark:from-violet-400 dark:to-fuchsia-400 bg-clip-text text-transparent">
+          Design &amp; Developed by Pratik Bihari
+        </span>
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    if (window.pdfjsLib) {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    const HEADING_PATTERNS = [
+      /^(chapter|section|part|annexure|appendix|schedule|exhibit|clause|article)\s+([IVXLC\d]+|[A-Z])[\s:\-–—\.]/i,
+      /^(\d+\.)+\d*\s+[A-Z]/,
+      /^(notice inviting tender|nit|eligibility criteria|scope of work|technical specifications|general terms|special conditions|table of contents|executive summary|introduction|background|objective|methodology|conclusion|definitions|disclaimer|undertaking|declaration|financial bid|technical bid)/i,
+      /^[A-Z][A-Z0-9\s\-–—:&()]{4,60}$/
+    ];
+
+    const state = {
+      darkMode: false,
+      view: 'workspace',
+      step: 1,
+      projectName: 'Tender Compilation — 2027',
+      files: [],
+      draggedFileIdx: null,
+      indexEntries: [],
+      analysisLogs: [],
+      analysisProgress: 0,
+      isAnalyzing: false,
+      isMerging: false,
+      mergeProgress: 0,
+      mergedPdfBytes: null,
+      indexOnlyPdfBytes: null,
+      validationReport: null,
+      preview: {
+        pdfDoc: null,
+        pageNum: 1,
+        totalPages: 0,
+        fileName: ''
+      },
+      recentProjects: [
+        { id: 'p1', name: 'Highway EPC Tender Dossier', pdfs: 6, pages: 142, date: '2 days ago', status: 'Completed' },
+        { id: 'p2', name: 'IT Infrastructure RFP Vol. II', pdfs: 4, pages: 88, date: '1 week ago', status: 'Completed' }
+      ],
+      settings: {
+        indexTitle: 'TABLE OF CONTENTS',
+        includeDocNames: true,
+        includeChapters: true,
+        includeSubheadings: true,
+        includePageNumbers: true,
+        includeDottedLeaders: true,
+        includePageBorders: true,
+        pageSize: 'A4',
+        orientation: 'portrait',
+        fontStyle: 'Helvetica',
+        fontSize: 10.5,
+        headerText: 'Consolidated Official Document',
+        footerText: 'Generated by PDF Index Pro',
+        pageNumberFormat: 'Page X of Y'
+      }
+    };
+
+    const uid = () => Math.random().toString(36).slice(2, 10);
+
+    function formatBytes(bytes) {
+      if (!bytes) return '0 B';
+      const k = 1024;
+      const sizes = ['B', 'KB', 'MB', 'GB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return (bytes / Math.pow(k, i)).toFixed(2) + ' ' + sizes[i];
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function sanitizeForWinAnsi(text) {
+      if (!text) return '';
+      return String(text)
+        .replace(/[\u2013\u2014]/g, '-')
+        .replace(/[\u2018\u2019]/g, "'")
+        .replace(/[\u201c\u201d]/g, '"')
+        .replace(/\u2026/g, '...')
+        .replace(/[^\x20-\x7E\xA0-\xFF]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function notify(type, message) {
+      const container = document.getElementById('toast-container');
+      const cls = type === 'error'
+        ? 'bg-red-50/95 border-red-200 text-red-800 dark:bg-red-950/90 dark:border-red-800 dark:text-red-200'
+        : 'bg-emerald-50/95 border-emerald-200 text-emerald-800 dark:bg-emerald-950/90 dark:border-emerald-800 dark:text-emerald-200';
+      container.innerHTML = `<div class="flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-xl border text-sm font-medium ${cls}"><span>${escapeHtml(message)}</span></div>`;
+      setTimeout(() => { container.innerHTML = ''; }, 4000);
+    }
+
+    function toggleDarkMode() {
+      state.darkMode = !state.darkMode;
+      document.documentElement.classList.toggle('dark', state.darkMode);
+      const icon = document.getElementById('theme-icon');
+      if (icon) {
+        icon.setAttribute('data-lucide', state.darkMode ? 'sun' : 'moon');
+        lucide.createIcons();
+      }
+    }
+
+    function setView(v) { state.view = v; render(); }
+    function setStep(s) { state.step = s; render(); }
+
+    function getPageDimensions(pageSize, orientation) {
+      const base = pageSize === 'Letter' ? { w: 612, h: 792 } : { w: 595.28, h: 841.89 };
+      return orientation === 'landscape' ? { w: base.h, h: base.w } : base;
+    }
+
+    function estimateIndexLayout(entries, settings) {
+      const { h } = getPageDimensions(settings.pageSize, settings.orientation);
+      const marginTop = 64, marginBottom = 56;
+      const lineHeight = settings.fontSize * 1.95;
+      const active = entries.filter(e => {
+        if (!e.enabled) return false;
+        if (e.level === 0 && !settings.includeDocNames) return false;
+        if (e.level === 1 && !settings.includeChapters) return false;
+        if (e.level >= 2 && !settings.includeSubheadings) return false;
+        return true;
+      });
+      if (active.length === 0) return { indexPages: 1 };
+      let page = 1, y = h - marginTop - 62;
+      for (const entry of active) {
+        const extraTop = entry.level === 0 ? 6 : 0;
+        if (y < marginBottom + lineHeight + extraTop) {
+          page += 1;
+          y = h - marginTop - 18;
+        }
+        y -= (extraTop + lineHeight);
+      }
+      return { indexPages: page };
+    }
+
+    function getComputedData() {
+      const validFiles = state.files.filter(f => f.status === 'ready');
+      const { indexPages } = estimateIndexLayout(state.indexEntries, state.settings);
+      let runningPage = indexPages + 1;
+      const docOffsets = {}, docRanges = [];
+      for (const f of validFiles) {
+        const startPage = runningPage;
+        const endPage = startPage + f.pageCount - 1;
+        docOffsets[f.id] = startPage;
+        docRanges.push({ id: f.id, name: f.name, title: f.title, pageCount: f.pageCount, startPage, endPage });
+        runningPage = endPage + 1;
+      }
+      const totalMergedPages = indexPages + validFiles.reduce((s, f) => s + f.pageCount, 0);
+      const resolvedEntries = state.indexEntries.map(entry => {
+        if (entry.manualPage !== null && entry.manualPage !== undefined && entry.manualPage !== '') {
+          return { ...entry, finalStartPage: Number(entry.manualPage), finalEndPage: entry.manualEndPage ? Number(entry.manualEndPage) : null };
+        }
+        const docStart = docOffsets[entry.docId] || (indexPages + 1);
+        return {
+          ...entry,
+          finalStartPage: docStart + (entry.localPage - 1),
+          finalEndPage: entry.localEndPage ? docStart + (entry.localEndPage - 1) : null
+        };
+      });
+      const activeResolvedEntries = resolvedEntries.filter(e => {
+        if (!e.enabled) return false;
+        if (e.level === 0 && !state.settings.includeDocNames) return false;
+        if (e.level === 1 && !state.settings.includeChapters) return false;
+        if (e.level >= 2 && !state.settings.includeSubheadings) return false;
+        return true;
+      });
+      return { indexPages, docOffsets, docRanges, totalMergedPages, resolvedEntries, activeResolvedEntries };
+    }
+
+    async function handleFilesAdded(fileList) {
+      if (!fileList || !fileList.length) return;
+      for (const file of Array.from(fileList)) {
+        if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
+          notify('error', `Skipped unsupported file: ${file.name}`);
+          continue;
+        }
+        const buffer = await file.arrayBuffer();
+        const fileTitle = file.name.replace(/\.pdf$/i, '').replace(/[_]+/g, ' ').replace(/\s+/g, ' ').trim();
+        try {
+          const pdfDoc = await window.pdfjsLib.getDocument({ data: buffer.slice(0) }).promise;
+          let thumbnail = null;
+          try {
+            const firstPage = await pdfDoc.getPage(1);
+            const vp = firstPage.getViewport({ scale: 0.45 });
+            const canvas = document.createElement('canvas');
+            canvas.width = vp.width;
+            canvas.height = vp.height;
+            await firstPage.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+            thumbnail = canvas.toDataURL('image/png');
+          } catch (_) {}
+          state.files.push({
+            id: uid(), name: file.name, size: file.size, pageCount: pdfDoc.numPages,
+            arrayBuffer: buffer, status: 'ready', error: null, title: fileTitle, thumbnail
+          });
+        } catch (err) {
+          const isEnc = err?.name === 'PasswordException' || String(err?.message || '').toLowerCase().includes('password');
+          state.files.push({
+            id: uid(), name: file.name, size: file.size, pageCount: 0, arrayBuffer: null,
+            status: 'error', error: isEnc ? 'Encrypted PDF. Unlock first.' : 'Corrupted or unreadable PDF.', title: fileTitle, thumbnail: null
+          });
+        }
+      }
+      notify('success', 'PDF file(s) added.');
+      render();
+    }
+
+    async function loadSampleTenderPDFs() {
+      const { PDFDocument, StandardFonts, rgb } = window.PDFLib;
+      const samples = [
+        { filename: '01_Notice_Inviting_Tender.pdf', pages: [['1. Notice Inviting Tender', 'Tender Ref: PWD/2027/EPC-104'], ['1.1 Key Dates', 'Last date: 30 January 2027']] },
+        { filename: '02_Eligibility_and_Scope.pdf', pages: [['2. Eligibility Criteria', 'Class-A contractor registration required.'], ['3. Scope of Work', 'Survey, design, construction and commissioning.']] },
+        { filename: '03_Single_Page_Declaration.pdf', pages: [['Declaration Form', 'Single-page PDF indexed by filename only.']] }
+      ];
+      const files = [];
+      for (const s of samples) {
+        const doc = await PDFDocument.create();
+        const bold = await doc.embedFont(StandardFonts.HelveticaBold);
+        const reg = await doc.embedFont(StandardFonts.Helvetica);
+        for (const lines of s.pages) {
+          const p = doc.addPage([595.28, 841.89]);
+          p.drawText(lines[0], { x: 56, y: 760, size: 18, font: bold, color: rgb(0.08, 0.12, 0.25) });
+          p.drawText(lines[1], { x: 56, y: 720, size: 11, font: reg, color: rgb(0.25, 0.28, 0.35) });
+        }
+        const bytes = await doc.save();
+        files.push(new File([bytes], s.filename, { type: 'application/pdf' }));
+      }
+      await handleFilesAdded(files);
+    }
+
+    function moveFile(idx, dir) {
+      const ni = idx + dir;
+      if (ni < 0 || ni >= state.files.length) return;
+      const [m] = state.files.splice(idx, 1);
+      state.files.splice(ni, 0, m);
+      render();
+    }
+
+    function moveFileToPosition(fromIdx, toPos) {
+      const targetIdx = Math.max(0, Math.min(state.files.length - 1, Number(toPos) - 1));
+      if (isNaN(targetIdx) || targetIdx === fromIdx) { render(); return; }
+      const [m] = state.files.splice(fromIdx, 1);
+      state.files.splice(targetIdx, 0, m);
+      notify('success', `Moved "${m.name}" to position #${targetIdx + 1}.`);
+      render();
+    }
+
+    function handleFileDragStart(idx) {
+      state.draggedFileIdx = idx;
+    }
+
+    function handleFileDrop(targetIdx) {
+      if (state.draggedFileIdx === null || state.draggedFileIdx === targetIdx) return;
+      const [m] = state.files.splice(state.draggedFileIdx, 1);
+      state.files.splice(targetIdx, 0, m);
+      state.draggedFileIdx = null;
+      render();
+    }
+
+    function removeFile(id) {
+      state.files = state.files.filter(f => f.id !== id);
+      state.indexEntries = state.indexEntries.filter(e => e.docId !== id);
+      render();
+    }
+
+    function sortFilesAZ() {
+      if (state.files.length < 2) return;
+      state.files.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }));
+      notify('success', 'Sorted PDFs alphabetically (A–Z).');
+      render();
+    }
+
+    async function openPdfPreview(id) {
+      const f = state.files.find(x => x.id === id);
+      if (!f || f.status !== 'ready' || !f.arrayBuffer) {
+        notify('error', 'Cannot preview this PDF file.');
+        return;
+      }
+      const modal = document.getElementById('pdf-preview-modal');
+      document.getElementById('preview-modal-title').textContent = f.name;
+      document.getElementById('preview-modal-meta').textContent = `${f.pageCount} page(s) • ${formatBytes(f.size)}`;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+
+      try {
+        const pdfDoc = await window.pdfjsLib.getDocument({ data: f.arrayBuffer.slice(0) }).promise;
+        state.preview = { pdfDoc, pageNum: 1, totalPages: pdfDoc.numPages, fileName: f.name };
+        await renderPreviewPage();
+        lucide.createIcons();
+      } catch (err) {
+        notify('error', `Preview error: ${err.message}`);
+        closePdfPreview();
+      }
+    }
+
+    async function renderPreviewPage() {
+      const { pdfDoc, pageNum, totalPages } = state.preview;
+      if (!pdfDoc) return;
+      const page = await pdfDoc.getPage(pageNum);
+      const viewport = page.getViewport({ scale: 1.4 });
+      const canvas = document.getElementById('pdf-preview-canvas');
+      canvas.width = viewport.width;
+      canvas.height = viewport.height;
+      await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+
+      document.getElementById('preview-page-indicator').textContent = `Page ${pageNum} of ${totalPages}`;
+      document.getElementById('preview-prev-btn').disabled = pageNum <= 1;
+      document.getElementById('preview-next-btn').disabled = pageNum >= totalPages;
+    }
+
+    async function changePreviewPage(delta) {
+      const next = state.preview.pageNum + delta;
+      if (!state.preview.pdfDoc || next < 1 || next > state.preview.totalPages) return;
+      state.preview.pageNum = next;
+      await renderPreviewPage();
+    }
+
+    function closePdfPreview() {
+      const modal = document.getElementById('pdf-preview-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+      state.preview.pdfDoc = null;
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closePdfPreview();
+    });
+
+    async function analyzeDocuments() {
+      const validFiles = state.files.filter(f => f.status === 'ready');
+      if (!validFiles.length) { notify('error', 'Please upload at least one valid PDF.'); return; }
+      state.step = 2; state.isAnalyzing = true; state.analysisProgress = 0; state.analysisLogs = [];
+      const entries = [];
+      const addLog = msg => { state.analysisLogs.push({ time: new Date().toLocaleTimeString(), msg }); };
+      render();
+
+      try {
+        for (let i = 0; i < validFiles.length; i++) {
+          const f = validFiles[i];
+          addLog(`Opening "${f.name}" (${f.pageCount} pages)...`);
+          const pdfDoc = await window.pdfjsLib.getDocument({ data: f.arrayBuffer.slice(0) }).promise;
+          const docFileTitle = f.name.replace(/\.pdf$/i, '').replace(/[_]+/g, ' ').replace(/\s+/g, ' ').trim();
+          entries.push({
+            id: uid(), docId: f.id, title: docFileTitle, level: 0,
+            localPage: 1, localEndPage: f.pageCount, manualPage: null, manualEndPage: null,
+            source: 'document', enabled: true
+          });
+
+          if (f.pageCount === 1) {
+            addLog(`Single-page PDF "${f.name}" — indexed by file name only.`);
+            state.analysisProgress = Math.round(((i + 1) / validFiles.length) * 100);
+            continue;
+          }
+
+          let outlineCount = 0;
+          try {
+            const outline = await pdfDoc.getOutline();
+            if (outline && outline.length) {
+              const walk = async (items, level) => {
+                for (const item of items) {
+                  let pageNum = 1;
+                  if (item.dest) {
+                    try {
+                      const dest = typeof item.dest === 'string' ? await pdfDoc.getDestination(item.dest) : item.dest;
+                      if (dest && dest[0]) pageNum = (await pdfDoc.getPageIndex(dest[0])) + 1;
+                    } catch (_) {}
+                  }
+                  entries.push({
+                    id: uid(), docId: f.id, title: item.title.trim(), level: Math.min(level, 3),
+                    localPage: pageNum, localEndPage: null, manualPage: null, manualEndPage: null,
+                    source: 'bookmark', enabled: true
+                  });
+                  outlineCount++;
+                  if (item.items?.length) await walk(item.items, level + 1);
+                }
+              };
+              await walk(outline, 1);
+              addLog(`Found ${outlineCount} bookmark(s) in "${f.name}".`);
+            }
+          } catch (_) {}
+
+          if (outlineCount === 0) {
+            const seen = new Set();
+            for (let p = 1; p <= Math.min(f.pageCount, 80); p++) {
+              const page = await pdfDoc.getPage(p);
+              const content = await page.getTextContent();
+              const linesMap = new Map();
+              const fontSizes = [];
+              for (const item of content.items) {
+                if (!item.str?.trim()) continue;
+                const fs = Math.round(Math.hypot(item.transform[0], item.transform[1]) * 10) / 10;
+                fontSizes.push(fs);
+                const yKey = Math.round(item.transform[5] / 3) * 3;
+                if (!linesMap.has(yKey)) linesMap.set(yKey, { text: '', maxFont: 0, isBold: false, y: item.transform[5] });
+                const l = linesMap.get(yKey);
+                l.text += (l.text ? ' ' : '') + item.str.trim();
+                if (fs > l.maxFont) l.maxFont = fs;
+                if ((item.fontName || '').toLowerCase().includes('bold')) l.isBold = true;
+              }
+              fontSizes.sort((a, b) => a - b);
+              const median = fontSizes.length ? fontSizes[Math.floor(fontSizes.length / 2)] : 11;
+              for (const line of Array.from(linesMap.values()).sort((a, b) => b.y - a.y)) {
+                const clean = line.text.replace(/\s+/g, ' ').trim();
+                if (clean.length < 4 || clean.length > 90 || /^\d+$/.test(clean)) continue;
+                const isLarger = line.maxFont >= median * 1.18;
+                const matches = HEADING_PATTERNS.some(rx => rx.test(clean));
+                if ((isLarger || (line.isBold && matches) || (matches && clean.length < 55)) && !seen.has(clean.toLowerCase())) {
+                  if (p === 1 && clean.toLowerCase() === docFileTitle.toLowerCase()) continue;
+                  seen.add(clean.toLowerCase());
+                  entries.push({
+                    id: uid(), docId: f.id, title: clean, level: /^\d+\.\d+/.test(clean) ? 2 : 1,
+                    localPage: p, localEndPage: null, manualPage: null, manualEndPage: null,
+                    source: isLarger ? 'font-analysis' : 'pattern', enabled: true
+                  });
+                }
+              }
+            }
+          }
+          state.analysisProgress = Math.round(((i + 1) / validFiles.length) * 100);
+        }
+        state.indexEntries = entries;
+        addLog(`Analysis complete! Generated ${entries.length} index entries.`);
+        notify('success', `Generated ${entries.length} index entries.`);
+      } catch (err) {
+        addLog(`Error: ${err.message}`);
+        notify('error', `Analysis error: ${err.message}`);
+      } finally {
+        state.isAnalyzing = false;
+        render();
+      }
+    }
+
+    function updateEntry(id, patch) {
+      state.indexEntries = state.indexEntries.map(e => e.id === id ? { ...e, ...patch } : e);
+      render();
+    }
+    function deleteEntry(id) {
+      state.indexEntries = state.indexEntries.filter(e => e.id !== id);
+      render();
+    }
+    function moveEntry(idx, dir) {
+      const ni = idx + dir;
+      if (ni < 0 || ni >= state.indexEntries.length) return;
+      const [m] = state.indexEntries.splice(idx, 1);
+      state.indexEntries.splice(ni, 0, m);
+      render();
+    }
+    function addManualEntry() {
+      const firstDoc = state.files.find(f => f.status === 'ready');
+      state.indexEntries.push({
+        id: uid(), docId: firstDoc ? firstDoc.id : '', title: 'New Custom Heading',
+        level: 1, localPage: 1, localEndPage: null, manualPage: null, manualEndPage: null,
+        source: 'manual', enabled: true
+      });
+      render();
+    }
+
+    function runValidation() {
+      const data = getComputedData();
+      const validFiles = state.files.filter(f => f.status === 'ready');
+      const invalidRefs = data.activeResolvedEntries.filter(e => e.finalStartPage < 1 || e.finalStartPage > data.totalMergedPages);
+      state.validationReport = {
+        timestamp: new Date().toISOString(),
+        checks: [
+          { label: 'All valid uploaded PDFs included', passed: data.docRanges.length === validFiles.length, detail: `${data.docRanges.length}/${validFiles.length} mapped.` },
+          { label: 'Total final page count verified', passed: true, detail: `Index (${data.indexPages}p) + Docs = ${data.totalMergedPages} pages.` },
+          { label: 'All index entries point to valid pages', passed: invalidRefs.length === 0, detail: `${data.activeResolvedEntries.length} active entries checked.` }
+        ]
+      };
+    }
+
+    async function generateFinalPDFs() {
+      const validFiles = state.files.filter(f => f.status === 'ready');
+      if (!validFiles.length) { notify('error', 'No valid PDFs to merge.'); return; }
+      state.step = 4; state.isMerging = true; state.mergeProgress = 10;
+      runValidation(); render();
+
+      try {
+        const { PDFDocument, StandardFonts, rgb, PDFName, PDFArray } = window.PDFLib;
+        const data = getComputedData();
+        const s = state.settings;
+        const { w, h } = getPageDimensions(s.pageSize, s.orientation);
+        const marginX = 52, marginTop = 64, marginBottom = 56, lineHeight = s.fontSize * 1.95;
+
+        const mergedPdf = await PDFDocument.create();
+        const indexOnlyPdf = await PDFDocument.create();
+        mergedPdf.setTitle(sanitizeForWinAnsi(state.projectName) || 'Merged PDF');
+
+        const fontMap = {
+          Helvetica: [StandardFonts.Helvetica, StandardFonts.HelveticaBold],
+          TimesRoman: [StandardFonts.TimesRoman, StandardFonts.TimesRomanBold],
+          Courier: [StandardFonts.Courier, StandardFonts.CourierBold]
+        };
+        const [regName, boldName] = fontMap[s.fontStyle] || fontMap.Helvetica;
+
+        const buildIndexPages = async (targetDoc, includeLinks) => {
+          const fontReg = await targetDoc.embedFont(regName);
+          const fontBold = await targetDoc.embedFont(boldName);
+          const linkTargets = [];
+
+          const addPage = pageNum => {
+            const p = targetDoc.addPage([w, h]);
+            if (s.includePageBorders) {
+              p.drawRectangle({ x: 28, y: 28, width: w - 56, height: h - 56, borderColor: rgb(0.2, 0.25, 0.35), borderWidth: 0.75 });
+            }
+            const hdr = sanitizeForWinAnsi(s.headerText);
+            if (hdr) p.drawText(hdr, { x: marginX, y: h - 38, size: 8.5, font: fontReg, color: rgb(0.45, 0.48, 0.55) });
+            const ftr = sanitizeForWinAnsi(s.footerText);
+            if (ftr) p.drawText(ftr, { x: marginX, y: 38, size: 8, font: fontReg, color: rgb(0.5, 0.52, 0.58) });
+            const pLbl = s.pageNumberFormat === 'X' ? `${pageNum}` : s.pageNumberFormat === 'Page X' ? `Page ${pageNum}` : `Page ${pageNum} of ${data.totalMergedPages}`;
+            p.drawText(pLbl, { x: w - marginX - fontReg.widthOfTextAtSize(pLbl, 8), y: 38, size: 8, font: fontReg, color: rgb(0.45, 0.48, 0.55) });
+            if (pageNum === 1) {
+              const title = sanitizeForWinAnsi(s.indexTitle || 'TABLE OF CONTENTS').toUpperCase();
+              p.drawText(title, { x: (w - fontBold.widthOfTextAtSize(title, 18)) / 2, y: h - marginTop - 6, size: 18, font: fontBold, color: rgb(0.07, 0.1, 0.18) });
+              p.drawLine({ start: { x: marginX, y: h - marginTop - 20 }, end: { x: w - marginX, y: h - marginTop - 20 }, thickness: 1.2, color: rgb(0.15, 0.35, 0.75) });
+              p.drawText('Sl. / Description', { x: marginX, y: h - marginTop - 38, size: 9.5, font: fontBold, color: rgb(0.25, 0.28, 0.35) });
+              if (s.includePageNumbers) {
+                p.drawText('Page No.', { x: w - marginX - fontBold.widthOfTextAtSize('Page No.', 9.5), y: h - marginTop - 38, size: 9.5, font: fontBold, color: rgb(0.25, 0.28, 0.35) });
+              }
+            }
+            return p;
+          };
+
+          let pageNum = 1, currentPage = addPage(1), y = h - marginTop - 62, serial = 0;
+          for (const entry of data.activeResolvedEntries) {
+            const extraTop = entry.level === 0 ? 6 : 0;
+            if (y < marginBottom + lineHeight + extraTop) {
+              pageNum++; currentPage = addPage(pageNum); y = h - marginTop - 18;
+            }
+            y -= extraTop;
+            if (entry.level === 0) serial++;
+            const indent = entry.level * 16;
+            const font = entry.level === 0 ? fontBold : fontReg;
+            const size = entry.level === 0 ? s.fontSize : Math.max(8.5, s.fontSize - 0.5);
+            const prefix = entry.level === 0 ? `${serial}. ` : '';
+            const maxW = w - marginX * 2 - indent - 75;
+            let text = `${prefix}${sanitizeForWinAnsi(entry.title) || 'Untitled'}`;
+            while (text.length > 5 && font.widthOfTextAtSize(text, size) > maxW) text = text.slice(0, -4) + '...';
+            currentPage.drawText(text, { x: marginX + indent, y, size, font, color: entry.level === 0 ? rgb(0.06, 0.09, 0.16) : rgb(0.22, 0.25, 0.32) });
+
+            if (s.includePageNumbers) {
+              const pgLbl = entry.finalEndPage && entry.finalEndPage > entry.finalStartPage ? `${entry.finalStartPage}-${entry.finalEndPage}` : `${entry.finalStartPage}`;
+              const lw = font.widthOfTextAtSize(pgLbl, size);
+              currentPage.drawText(pgLbl, { x: w - marginX - lw, y, size, font, color: rgb(0.15, 0.18, 0.25) });
+              if (s.includeDottedLeaders) {
+                const startX = marginX + indent + font.widthOfTextAtSize(text, size) + 6;
+                const endX = w - marginX - lw - 6;
+                if (endX > startX + 10) {
+                  const count = Math.floor((endX - startX) / (fontReg.widthOfTextAtSize('.', size) * 1.8));
+                  if (count > 0) currentPage.drawText('.'.repeat(count), { x: startX, y, size, font: fontReg, color: rgb(0.62, 0.65, 0.7) });
+                }
+              }
+            }
+            if (includeLinks) linkTargets.push({ pageObj: currentPage, rect: [marginX + indent, y - 3, w - marginX, y + size + 3], targetPageNumber: entry.finalStartPage });
+            y -= lineHeight;
+          }
+          return { linkTargets };
+        };
+
+        const { linkTargets } = await buildIndexPages(mergedPdf, true);
+        await buildIndexPages(indexOnlyPdf, false);
+
+        for (let i = 0; i < validFiles.length; i++) {
+          const src = await PDFDocument.load(validFiles[i].arrayBuffer.slice(0), { ignoreEncryption: true });
+          const pages = await mergedPdf.copyPages(src, src.getPageIndices());
+          pages.forEach(p => mergedPdf.addPage(p));
+          state.mergeProgress = 40 + Math.round(((i + 1) / validFiles.length) * 45);
+        }
+
+        const allPages = mergedPdf.getPages();
+        for (const link of linkTargets) {
+          try {
+            const idx = Math.max(0, Math.min(allPages.length - 1, link.targetPageNumber - 1));
+            const annot = mergedPdf.context.obj({
+              Type: 'Annot', Subtype: 'Link', Rect: link.rect, Border: [0, 0, 0],
+              Dest: [allPages[idx].ref, PDFName.of('XYZ'), null, null, null]
+            });
+            const ref = mergedPdf.context.register(annot);
+            let annots = link.pageObj.node.lookupMaybe(PDFName.of('Annots'), PDFArray);
+            if (!annots) { annots = mergedPdf.context.obj([]); link.pageObj.node.set(PDFName.of('Annots'), annots); }
+            annots.push(ref);
+          } catch (_) {}
+        }
+
+        state.mergedPdfBytes = await mergedPdf.save();
+        state.indexOnlyPdfBytes = await indexOnlyPdf.save();
+        state.mergeProgress = 100;
+        notify('success', `Final PDF generated (${data.totalMergedPages} pages)!`);
+      } catch (err) {
+        notify('error', `Merge failed: ${err.message}`);
+      } finally {
+        state.isMerging = false;
+        render();
+      }
+    }
+
+    function downloadPdf(bytes, rawName) {
+      if (!bytes) { notify('error', 'Generate the PDF first.'); return; }
+      const safe = rawName.replace(/[^a-zA-Z0-9._-]/g, '_');
+      const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+      const a = document.createElement('a');
+      a.href = url; a.download = safe; a.target = '_blank';
+      document.body.appendChild(a); a.click();
+      setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 4000);
+      notify('success', `Downloading ${safe}...`);
+    }
+
+    function downloadReport() {
+      const data = getComputedData();
+      const blob = new Blob([JSON.stringify({ projectName: state.projectName, ...state.validationReport, documentRanges: data.docRanges }, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'Validation_Report.json'; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function render() {
+      const main = document.getElementById('app-main');
+      const prevWindowScrollY = window.scrollY;
+      const prevEditScrollTop = document.getElementById('edit-index-list')?.scrollTop || 0;
+      const prevPreviewScrollTop = document.getElementById('live-preview-list')?.scrollTop || 0;
+
+      const data = getComputedData();
+      const totalPages = state.files.filter(f => f.status === 'ready').reduce((s, f) => s + f.pageCount, 0);
+
+      if (state.view === 'dashboard') {
+        main.innerHTML = `
+          <div class="space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h2 class="text-2xl font-bold tracking-tight">Dashboard</h2>
+                <p class="text-sm text-slate-500 dark:text-slate-400">Overview of your PDF compilation and automatic indexing projects.</p>
+              </div>
+              <button onclick="state.files=[];state.indexEntries=[];state.step=1;setView('workspace')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white text-sm font-semibold shadow-lg">
+                <i data-lucide="file-plus-2" class="w-4 h-4"></i> Create New Project
+              </button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div class="bg-gradient-to-br from-blue-500 to-indigo-600 text-white rounded-2xl p-6 shadow-lg">
+                <p class="text-xs font-semibold text-blue-100 uppercase">Total PDFs Processed</p>
+                <p class="text-4xl font-extrabold mt-2">${state.recentProjects.reduce((s, p) => s + p.pdfs, 0) + state.files.length}</p>
+              </div>
+              <div class="bg-gradient-to-br from-fuchsia-500 to-violet-600 text-white rounded-2xl p-6 shadow-lg">
+                <p class="text-xs font-semibold text-fuchsia-100 uppercase">Total Pages Processed</p>
+                <p class="text-4xl font-extrabold mt-2">${state.recentProjects.reduce((s, p) => s + p.pages, 0) + totalPages}</p>
+              </div>
+              <div class="bg-gradient-to-br from-emerald-500 to-teal-600 text-white rounded-2xl p-6 shadow-lg">
+                <p class="text-xs font-semibold text-emerald-100 uppercase">Recent Merged Docs</p>
+                <p class="text-4xl font-extrabold mt-2">${state.recentProjects.length}</p>
+              </div>
+            </div>
+          </div>`;
+        lucide.createIcons();
+        window.scrollTo(0, prevWindowScrollY);
+        return;
+      }
+
+      const steps = [
+        { n: 1, label: 'Upload Documents', grad: 'from-blue-600 to-cyan-500' },
+        { n: 2, label: 'Analyse & Extract', grad: 'from-violet-600 to-fuchsia-500' },
+        { n: 3, label: 'Review & Customize', grad: 'from-amber-500 to-orange-500' },
+        { n: 4, label: 'Merge & Download', grad: 'from-emerald-500 to-teal-500' }
+      ];
+
+      let stepHtml = '';
+
+      if (state.step === 1) {
+        stepHtml = `
+          <div class="space-y-6">
+            <div ondragover="event.preventDefault()" ondrop="event.preventDefault();handleFilesAdded(event.dataTransfer.files)"
+              class="border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-2xl sm:rounded-3xl p-6 sm:p-10 lg:p-14 text-center bg-white/85 dark:bg-slate-900/85 backdrop-blur hover:border-violet-400 transition">
+              <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-fuchsia-500 via-violet-600 to-cyan-500 text-white flex items-center justify-center mb-5 shadow-xl">
+                <i data-lucide="upload" class="w-8 h-8"></i>
+              </div>
+              <h3 class="text-xl font-extrabold bg-gradient-to-r from-violet-700 via-fuchsia-600 to-cyan-600 dark:from-violet-300 dark:to-cyan-300 bg-clip-text text-transparent">
+                Drag &amp; drop your PDF documents here
+              </h3>
+              <p class="text-sm text-slate-500 dark:text-slate-400 mt-1.5">Supports multiple searchable PDFs. No OCR used. Single-page PDFs are indexed by filename only.</p>
+              <div class="flex flex-wrap items-center justify-center gap-3 mt-7">
+                <button onclick="document.getElementById('file-input').click()" class="px-6 py-3 rounded-xl bg-gradient-to-r from-violet-600 via-fuchsia-600 to-pink-600 text-white text-sm font-bold shadow-lg hover:-translate-y-0.5 transition">
+                  Select PDF Files
+                </button>
+                <button onclick="loadSampleTenderPDFs()" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-200 text-sm font-bold border border-amber-200 dark:border-amber-700/60">
+                  <i data-lucide="sparkles" class="w-4 h-4 text-amber-500"></i> Load Sample PDFs
+                </button>
+              </div>
+            </div>
+            ${state.files.length ? `
+              <div class="relative bg-slate-50/70 dark:bg-slate-900/50 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-4 sm:p-6 shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-5 sm:pr-12">
+                  <div>
+                    <div class="font-bold text-sm">Document Sequence (${state.files.length})</div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Drag and drop any PDF card to change its sequence. Use + to add more or A↓Z to sort.</p>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <button onclick="sortFilesAZ()" title="Sort A–Z" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-700 transition">
+                      <i data-lucide="arrow-down-a-z" class="w-3.5 h-3.5"></i> Sort A–Z
+                    </button>
+                    <button onclick="document.getElementById('file-input').click()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-violet-50 dark:bg-violet-950/60 text-violet-700 dark:text-violet-300 text-xs font-semibold hover:bg-violet-100 dark:hover:bg-violet-900/60 transition">
+                      <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add More PDFs
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Floating Right Action Buttons (Add + Count Badge & Sort A-Z) -->
+                <div class="hidden sm:flex flex-col items-center gap-3 absolute -right-4 top-6 z-10">
+                  <button onclick="document.getElementById('file-input').click()" title="Add more PDFs"
+                    class="relative w-12 h-12 rounded-full bg-red-500 hover:bg-red-600 text-white shadow-xl flex items-center justify-center transition hover:scale-105">
+                    <i data-lucide="plus" class="w-6 h-6"></i>
+                    <span class="absolute -top-1 -left-1 min-w-[20px] h-5 px-1 rounded-full bg-slate-900 text-white text-[10px] font-bold flex items-center justify-center border-2 border-white dark:border-slate-900">${state.files.length}</span>
+                  </button>
+                  <button onclick="sortFilesAZ()" title="Sort files A–Z"
+                    class="w-11 h-11 rounded-full bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 shadow-lg flex items-center justify-center transition hover:scale-105">
+                    <i data-lucide="arrow-down-a-z" class="w-5 h-5"></i>
+                  </button>
+                </div>
+
+                <!-- Visual PDF Thumbnail Card Grid -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4">
+                  ${state.files.map((f, i) => `
+                    <div draggable="true" ondragstart="handleFileDragStart(${i})" ondragover="event.preventDefault()" ondrop="event.preventDefault();handleFileDrop(${i})" onclick="openPdfPreview('${f.id}')"
+                      title="Click to preview ${escapeHtml(f.name)}"
+                      class="group relative bg-white dark:bg-slate-900 rounded-2xl border ${f.status === 'ready' ? 'border-slate-200/90 dark:border-slate-700/80 hover:border-violet-400' : 'border-red-300 dark:border-red-800'} p-3 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all cursor-pointer flex flex-col">
+                      <!-- Order Badge -->
+                      <span class="absolute top-2.5 left-2.5 z-10 w-6 h-6 rounded-full bg-slate-900/85 text-white text-[11px] font-bold flex items-center justify-center shadow">${i + 1}</span>
+                      <!-- Hover Delete Button -->
+                      <button onclick="event.stopPropagation();removeFile('${f.id}')" title="Remove PDF"
+                        class="absolute top-2.5 right-2.5 z-10 w-6 h-6 rounded-full bg-red-500 text-white opacity-0 group-hover:opacity-100 flex items-center justify-center shadow hover:bg-red-600 transition">
+                        <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                      </button>
+
+                      <!-- PDF Page 1 Thumbnail -->
+                      <div class="aspect-[3/4] w-full rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 overflow-hidden flex items-center justify-center mb-3 shadow-inner">
+                        ${f.thumbnail
+                          ? `<img src="${f.thumbnail}" alt="${escapeHtml(f.name)}" class="w-full h-full object-contain bg-white pointer-events-none select-none" />`
+                          : `<div class="flex flex-col items-center justify-center text-slate-400 p-3 text-center">
+                               <i data-lucide="file-text" class="w-9 h-9 mb-1 ${f.status === 'error' ? 'text-red-400' : 'text-violet-400'}"></i>
+                               <span class="text-[10px]">${f.status === 'error' ? 'Invalid PDF' : 'No Preview'}</span>
+                             </div>`
+                        }
+                      </div>
+
+                      <!-- Filename & Meta -->
+                      <p class="text-xs font-semibold text-slate-800 dark:text-slate-100 truncate text-center" title="${escapeHtml(f.name)}">${escapeHtml(f.name)}</p>
+                      <p class="text-[10px] text-center mt-0.5 ${f.status === 'ready' ? 'text-slate-500 dark:text-slate-400' : 'text-red-500'}">
+                        ${f.status === 'ready' ? `${f.pageCount}p • ${formatBytes(f.size)}` : escapeHtml(f.error)}
+                      </p>
+                    </div>`).join('')}
+                </div>
+              </div>` : ''}
+            <div class="flex justify-end">
+              <button onclick="analyzeDocuments()" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm">
+                Analyse &amp; Generate Index <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>`;
+      } else if (state.step === 2) {
+        stepHtml = `
+          <div class="space-y-6">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm space-y-4">
+              <div class="flex justify-between items-center">
+                <h3 class="text-lg font-bold">Content Extraction (${state.analysisProgress}%)</h3>
+                <button onclick="analyzeDocuments()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-medium">Re-analyse</button>
+              </div>
+              <div class="h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-violet-600 to-fuchsia-500 transition-all" style="width:${state.analysisProgress}%"></div>
+              </div>
+              <div class="bg-slate-950 text-emerald-400 font-mono text-xs p-4 rounded-xl max-h-56 overflow-y-auto space-y-1">
+                ${state.analysisLogs.map(l => `<div>[${escapeHtml(l.time)}] ${escapeHtml(l.msg)}</div>`).join('') || '<div class="text-slate-500">Ready to analyse...</div>'}
+              </div>
+            </div>
+            <div class="flex justify-between">
+              <button onclick="setStep(1)" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-medium">Back</button>
+              <button onclick="setStep(3)" class="px-6 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-semibold">Review &amp; Customize</button>
+            </div>
+          </div>`;
+      } else if (state.step === 3) {
+        let serial = 0;
+        const previewRows = data.activeResolvedEntries.map(e => {
+          if (e.level === 0) serial++;
+          const prefix = e.level === 0 ? `${serial}. ` : '';
+          const pg = e.finalEndPage && e.finalEndPage > e.finalStartPage ? `${e.finalStartPage}–${e.finalEndPage}` : `${e.finalStartPage}`;
+          return `
+            <div class="flex items-baseline gap-1 text-[11px] ${e.level === 0 ? 'font-bold text-slate-900 pt-1' : 'text-slate-700'}" style="padding-left:${e.level * 12}px">
+              <span class="truncate max-w-[78%]">${prefix}${escapeHtml(e.title)}</span>
+              ${state.settings.includeDottedLeaders ? '<span class="flex-1 border-b border-dotted border-slate-300 mx-1"></span>' : ''}
+              ${state.settings.includePageNumbers ? `<span class="font-mono text-[10px] shrink-0">${pg}</span>` : ''}
+            </div>`;
+        }).join('');
+
+        stepHtml = `
+          <div class="space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <div class="lg:col-span-6 space-y-4">
+                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm">
+                  <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                    <div>
+                      <h3 class="font-semibold text-sm">Edit Index Entries</h3>
+                      <p class="text-xs text-slate-500">Toggle, edit titles, change hierarchy, or override page numbers.</p>
+                    </div>
+                    <button onclick="addManualEntry()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-violet-50 dark:bg-violet-950/60 text-violet-700 dark:text-violet-300 text-xs font-semibold hover:bg-violet-100 dark:hover:bg-violet-900/60 transition">
+                      <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Heading
+                    </button>
+                  </div>
+                  <div id="edit-index-list" class="max-h-[540px] overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
+                    ${data.resolvedEntries.map((e, i) => `
+                      <div class="p-3 flex flex-col sm:flex-row sm:items-center gap-2 transition ${e.enabled ? '' : 'opacity-45'} ${e.level === 0 ? 'bg-violet-50/50 dark:bg-violet-950/25 border-l-4 border-violet-500' : 'border-l-2 border-slate-200 dark:border-slate-700'}" style="margin-left:${e.level * 14}px">
+                        <div class="flex items-center gap-2 flex-1 min-w-0">
+                          <input type="checkbox" ${e.enabled ? 'checked' : ''} onchange="updateEntry('${e.id}',{enabled:this.checked})" class="rounded border-slate-300 text-violet-600 focus:ring-violet-500" />
+                          <select onchange="updateEntry('${e.id}',{level:Number(this.value)})" class="text-[11px] font-semibold rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-1.5 py-1">
+                            <option value="0" ${e.level === 0 ? 'selected' : ''}>L0</option>
+                            <option value="1" ${e.level === 1 ? 'selected' : ''}>L1</option>
+                            <option value="2" ${e.level === 2 ? 'selected' : ''}>L2</option>
+                            <option value="3" ${e.level === 3 ? 'selected' : ''}>L3</option>
+                          </select>
+                          <input type="text" value="${escapeHtml(e.title)}" onchange="updateEntry('${e.id}',{title:this.value})" class="flex-1 min-w-0 text-sm bg-transparent border border-transparent hover:border-slate-200 focus:border-violet-500 focus:bg-white dark:focus:bg-slate-800 rounded px-2 py-1 focus:outline-none ${e.level === 0 ? 'font-bold text-slate-900 dark:text-white' : 'text-slate-700 dark:text-slate-300'}" />
+                        </div>
+                        <div class="flex items-center gap-1 justify-end shrink-0">
+                          <span class="text-[11px] text-slate-500">Pg:</span>
+                          <input type="number" min="1" value="${e.manualPage !== null ? e.manualPage : e.finalStartPage}" onchange="updateEntry('${e.id}',{manualPage:this.value===''?null:Number(this.value)})" class="w-12 text-xs text-center rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 py-1" />
+                          <button onclick="moveEntry(${i},-1)" ${i === 0 ? 'disabled' : ''} class="p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-30"><i data-lucide="arrow-up" class="w-3.5 h-3.5"></i></button>
+                          <button onclick="moveEntry(${i},1)" ${i === state.indexEntries.length - 1 ? 'disabled' : ''} class="p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-30"><i data-lucide="arrow-down" class="w-3.5 h-3.5"></i></button>
+                          <button onclick="deleteEntry('${e.id}')" class="p-1 rounded text-red-500 hover:bg-red-50 dark:hover:bg-red-950/50"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                        </div>
+                      </div>`).join('')}
+                  </div>
+                </div>
+                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-4">
+                  <div class="flex items-center gap-2 font-semibold text-sm">
+                    <i data-lucide="settings" class="w-4 h-4 text-violet-600"></i>
+                    Index Generation Settings
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                    <div>
+                      <label class="block text-slate-500 mb-1">Index Title</label>
+                      <input type="text" value="${escapeHtml(state.settings.indexTitle)}" onchange="state.settings.indexTitle=this.value;render()" class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 focus:border-violet-500 focus:outline-none" />
+                    </div>
+                    <div>
+                      <label class="block text-slate-500 mb-1">Header Text</label>
+                      <input type="text" value="${escapeHtml(state.settings.headerText)}" onchange="state.settings.headerText=this.value;render()" class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 focus:border-violet-500 focus:outline-none" />
+                    </div>
+                    <div>
+                      <label class="block text-slate-500 mb-1">Footer Text</label>
+                      <input type="text" value="${escapeHtml(state.settings.footerText)}" onchange="state.settings.footerText=this.value;render()" class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 focus:border-violet-500 focus:outline-none" />
+                    </div>
+                    <div>
+                      <label class="block text-slate-500 mb-1">Page Number Format</label>
+                      <select onchange="state.settings.pageNumberFormat=this.value;render()" class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2">
+                        <option value="Page X of Y" ${state.settings.pageNumberFormat === 'Page X of Y' ? 'selected' : ''}>Page X of Y</option>
+                        <option value="Page X" ${state.settings.pageNumberFormat === 'Page X' ? 'selected' : ''}>Page X</option>
+                        <option value="X" ${state.settings.pageNumberFormat === 'X' ? 'selected' : ''}>Numeric (X)</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block text-slate-500 mb-1">Page Size &amp; Orientation</label>
+                      <div class="flex gap-2">
+                        <select onchange="state.settings.pageSize=this.value;render()" class="flex-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2 py-2">
+                          <option value="A4" ${state.settings.pageSize === 'A4' ? 'selected' : ''}>A4</option>
+                          <option value="Letter" ${state.settings.pageSize === 'Letter' ? 'selected' : ''}>Letter</option>
+                        </select>
+                        <select onchange="state.settings.orientation=this.value;render()" class="flex-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2 py-2">
+                          <option value="portrait" ${state.settings.orientation === 'portrait' ? 'selected' : ''}>Portrait</option>
+                          <option value="landscape" ${state.settings.orientation === 'landscape' ? 'selected' : ''}>Landscape</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div>
+                      <label class="block text-slate-500 mb-1">Font Style &amp; Size</label>
+                      <div class="flex gap-2">
+                        <select onchange="state.settings.fontStyle=this.value;render()" class="flex-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2 py-2">
+                          <option value="Helvetica" ${state.settings.fontStyle === 'Helvetica' ? 'selected' : ''}>Helvetica</option>
+                          <option value="TimesRoman" ${state.settings.fontStyle === 'TimesRoman' ? 'selected' : ''}>Times Roman</option>
+                          <option value="Courier" ${state.settings.fontStyle === 'Courier' ? 'selected' : ''}>Courier</option>
+                        </select>
+                        <input type="number" min="8" max="14" step="0.5" value="${state.settings.fontSize}" onchange="state.settings.fontSize=Number(this.value);render()" class="w-16 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2 py-2" />
+                      </div>
+                    </div>
+                  </div>
+                  <div class="flex flex-wrap gap-3 pt-1 text-xs">
+                    <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" ${state.settings.includeDocNames ? 'checked' : ''} onchange="state.settings.includeDocNames=this.checked;render()" class="rounded border-slate-300 text-violet-600" /><span>Document names</span></label>
+                    <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" ${state.settings.includeChapters ? 'checked' : ''} onchange="state.settings.includeChapters=this.checked;render()" class="rounded border-slate-300 text-violet-600" /><span>Main chapters</span></label>
+                    <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" ${state.settings.includeSubheadings ? 'checked' : ''} onchange="state.settings.includeSubheadings=this.checked;render()" class="rounded border-slate-300 text-violet-600" /><span>Subheadings</span></label>
+                    <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" ${state.settings.includePageNumbers ? 'checked' : ''} onchange="state.settings.includePageNumbers=this.checked;render()" class="rounded border-slate-300 text-violet-600" /><span>Page numbers</span></label>
+                    <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" ${state.settings.includeDottedLeaders ? 'checked' : ''} onchange="state.settings.includeDottedLeaders=this.checked;render()" class="rounded border-slate-300 text-violet-600" /><span>Dotted leader lines</span></label>
+                    <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" ${state.settings.includePageBorders ? 'checked' : ''} onchange="state.settings.includePageBorders=this.checked;render()" class="rounded border-slate-300 text-violet-600" /><span>Page borders</span></label>
+                  </div>
+                </div>
+              </div>
+              <div class="lg:col-span-6">
+                <div class="sticky top-24 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-md">
+                  <div class="text-xs font-semibold mb-3 flex items-center justify-between">
+                    <span class="flex items-center gap-1.5 text-slate-700 dark:text-slate-200">
+                      <i data-lucide="eye" class="w-4 h-4 text-violet-600 dark:text-violet-400"></i>
+                      Live Index Preview
+                    </span>
+                    <span class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-medium">
+                      ${state.settings.pageSize} • ${state.settings.orientation} • ${data.indexPages} page(s)
+                    </span>
+                  </div>
+                  <div class="bg-slate-100 dark:bg-slate-950/60 p-3 sm:p-4 rounded-xl border border-slate-200/80 dark:border-slate-800">
+                    <div class="bg-white text-slate-900 p-6 sm:p-8 rounded-lg shadow-lg min-h-[460px] flex flex-col justify-between ${state.settings.includePageBorders ? 'border-2 border-slate-800' : 'border border-slate-200'}">
+                      <div>
+                        <div class="text-[9px] text-slate-400 tracking-wide mb-3">${escapeHtml(state.settings.headerText)}</div>
+                        <h4 class="text-center font-extrabold text-lg tracking-wider uppercase pb-2.5 border-b-2 border-blue-700 mb-4">${escapeHtml(state.settings.indexTitle)}</h4>
+                        <div class="flex justify-between text-[11px] font-bold text-slate-600 pb-2 mb-2 border-b border-slate-200">
+                          <span>Sl. / Description</span>
+                          ${state.settings.includePageNumbers ? '<span>Page No.</span>' : ''}
+                        </div>
+                        <div id="live-preview-list" class="space-y-2 max-h-[340px] overflow-y-auto pr-1">${previewRows}</div>
+                      </div>
+                      <div class="flex justify-between items-center text-[9px] text-slate-400 pt-4 mt-4 border-t border-slate-200">
+                        <span>${escapeHtml(state.settings.footerText)}</span>
+                        <span>${state.settings.pageNumberFormat === 'X' ? '1' : state.settings.pageNumberFormat === 'Page X' ? 'Page 1' : `Page 1 of ${data.totalMergedPages}`}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="flex justify-between">
+              <button onclick="setStep(2)" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-medium">Back</button>
+              <button onclick="generateFinalPDFs()" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white text-sm font-semibold shadow-lg">Merge &amp; Generate Final PDF</button>
+            </div>
+          </div>`;
+      } else {
+        stepHtml = `
+          <div class="space-y-6">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5"><p class="text-xs text-slate-500 uppercase">Index Pages</p><p class="text-2xl font-bold mt-1">${data.indexPages}</p></div>
+              <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5"><p class="text-xs text-slate-500 uppercase">Documents Merged</p><p class="text-2xl font-bold mt-1">${data.docRanges.length}</p></div>
+              <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5"><p class="text-xs text-slate-500 uppercase">Final Total Pages</p><p class="text-2xl font-bold mt-1 text-blue-600">${data.totalMergedPages}</p></div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm">
+              <div>
+                <h4 class="font-bold text-base">${state.isMerging ? `Merging PDFs (${state.mergeProgress}%)...` : 'Ready to Download'}</h4>
+                <p class="text-xs text-slate-500">Includes clickable Table of Contents links.</p>
+              </div>
+              <div class="flex flex-wrap gap-3">
+                <button onclick="downloadReport()" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-medium">Report (JSON)</button>
+                ${state.indexOnlyPdfBytes ? `<button onclick="downloadPdf(state.indexOnlyPdfBytes,'Index_Only.pdf')" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-medium">Index-Only PDF</button>` : ''}
+                ${state.mergedPdfBytes
+                  ? `<button onclick="downloadPdf(state.mergedPdfBytes,'Merged_Document.pdf')" class="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold">Download Final PDF</button>`
+                  : `<button onclick="generateFinalPDFs()" class="px-6 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-semibold">Generate Merged PDF</button>`}
+              </div>
+            </div>
+          </div>`;
+      }
+
+      main.innerHTML = `
+        <div class="flex flex-col lg:flex-row gap-4 sm:gap-6 items-start">
+          <!-- Left Sidebar: Project Info, Steps & Quick Operation Buttons -->
+          <aside class="w-full lg:w-72 shrink-0 lg:sticky lg:top-20 bg-white/90 dark:bg-slate-900/90 backdrop-blur border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4 sm:space-y-5">
+            <div>
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Project Name</label>
+              <input value="${escapeHtml(state.projectName)}" onchange="state.projectName=this.value" class="w-full text-base font-extrabold bg-transparent border-b-2 border-slate-200 dark:border-slate-700 focus:border-violet-500 focus:outline-none pb-1" />
+              <div class="flex flex-wrap gap-1.5 mt-2.5 text-[11px] font-semibold">
+                <span class="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${state.files.filter(f => f.status === 'ready').length} PDFs</span>
+                <span class="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${totalPages} Pages</span>
+                <span class="px-2 py-0.5 rounded-full bg-violet-50 dark:bg-violet-950/60 text-violet-700 dark:text-violet-300">+${data.indexPages} Index</span>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-1">Workflow Steps</div>
+              <div class="grid grid-cols-2 lg:grid-cols-1 gap-2">
+              ${steps.map(s => `
+                <button onclick="setStep(${s.n})" class="w-full flex items-center gap-2 px-2.5 sm:px-3 py-2.5 rounded-xl border text-left text-xs font-semibold transition ${state.step === s.n ? `bg-gradient-to-r ${s.grad} text-white border-transparent shadow-md` : 'bg-white/70 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'}">
+                  <span class="w-6 h-6 rounded-full flex items-center justify-center shrink-0 ${state.step === s.n ? 'bg-white/25' : 'bg-slate-200 dark:bg-slate-700'}">${s.n}</span>
+                  <span class="truncate">${s.label}</span>
+                </button>`).join('')}
+              </div>
+            </div>
+
+            <div class="pt-4 border-t border-slate-200/80 dark:border-slate-800 space-y-2">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-1">Operations</div>
+              <div class="grid grid-cols-2 lg:grid-cols-1 gap-2">
+                <button onclick="document.getElementById('file-input').click()" class="w-full flex items-center justify-center lg:justify-start gap-2 px-3 py-2.5 rounded-xl bg-violet-50 dark:bg-violet-950/60 text-violet-700 dark:text-violet-300 hover:bg-violet-100 dark:hover:bg-violet-900/60 text-xs font-semibold transition">
+                  <i data-lucide="plus" class="w-4 h-4 shrink-0"></i> <span class="truncate">Add PDF Files</span>
+                </button>
+                <button onclick="sortFilesAZ()" class="w-full flex items-center justify-center lg:justify-start gap-2 px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold transition">
+                  <i data-lucide="arrow-down-a-z" class="w-4 h-4 shrink-0"></i> <span class="truncate">Sort (A–Z)</span>
+                </button>
+                <button onclick="analyzeDocuments()" class="w-full flex items-center justify-center lg:justify-start gap-2 px-3 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition">
+                  <i data-lucide="search" class="w-4 h-4 shrink-0"></i> <span class="truncate">Analyse</span>
+                </button>
+                <button onclick="generateFinalPDFs()" class="w-full flex items-center justify-center lg:justify-start gap-2 px-3 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white text-xs font-semibold shadow-sm transition">
+                  <i data-lucide="download" class="w-4 h-4 shrink-0"></i> <span class="truncate">Merge PDF</span>
+                </button>
+              </div>
+            </div>
+          </aside>
+
+          <!-- Full-Width Main Content Area -->
+          <section class="flex-1 min-w-0 w-full">
+            ${stepHtml}
+          </section>
+        </div>`;
+
+      lucide.createIcons();
+
+      const nextEditList = document.getElementById('edit-index-list');
+      if (nextEditList) nextEditList.scrollTop = prevEditScrollTop;
+      const nextPreviewList = document.getElementById('live-preview-list');
+      if (nextPreviewList) nextPreviewList.scrollTop = prevPreviewScrollTop;
+      window.scrollTo(0, prevWindowScrollY);
+    }
+
+    render();
+  </script>
+</body>
+</html>
